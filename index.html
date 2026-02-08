@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>Physik-Lückentext: Stromschlag</title>
+    <style>
+        body { 
+            font-family: -apple-system, sans-serif; 
+            background-color: #f8f9fa; 
+            padding: 15px; 
+            display: flex; 
+            justify-content: center;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { 
+            background-color: #e3f2fd; /* Sehr helles Blau für den Merkkasten */
+            padding: 25px; 
+            border: 1px solid #bbdefb;
+            border-radius: 15px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); 
+            max-width: 700px;
+            width: 100%;
+        }
+        h2 { color: #1565c0; border-bottom: 2px solid #90caf9; padding-bottom: 10px; margin-top: 0; }
+        .gap-text { 
+            line-height: 2; 
+            font-size: 1.15rem; 
+            color: #1a237e;
+        }
+        input { 
+            border: 2px solid #90caf9; 
+            border-radius: 8px; 
+            padding: 8px; 
+            font-size: 16px; 
+            width: 140px; 
+            outline: none; 
+            transition: all 0.3s;
+            appearance: none; 
+            -webkit-appearance: none;
+            background-color: white;
+        }
+        input:focus { border-color: #1e88e5; box-shadow: 0 0 5px rgba(30,136,229,0.3); }
+        .correct { 
+            background-color: #c8e6c9 !important; 
+            border-color: #4caf50 !important; 
+            color: #1b5e20;
+            font-weight: bold;
+        }
+        #success { 
+            display: none; 
+            background: #2e7d32; 
+            color: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            text-align: center; 
+            margin-top: 25px; 
+            font-weight: bold;
+        }
+        .hint { font-size: 0.9rem; color: #546e7a; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>MERKSATZ: Der elektrische Schlag</h2>
+    <p class="hint">Tippe in die Lücken. Wenn das Wort stimmt, wird es grün. Kleine Schreibfehler sind erlaubt!</p>
+    
+    <div class="gap-text">
+        Elektrischer Strom nutzt bevorzugt jenen Pfad, der den geringsten 
+        <input type="text" data-ans="Widerstand" autocorrect="off" spellcheck="false" autocomplete="off"> bietet. Ein Vogel auf einer Hochspannungsleitung bleibt unversehrt, da das Metall der Leitung den Strom wesentlich effektiver 
+        <input type="text" data-ans="leitet" autocorrect="off" spellcheck="false" autocomplete="off"> als sein eigener Körper. 
+        <br><br>
+        Berührt eine Person jedoch einen Elektrozaun bei gleichzeitigem Kontakt mit dem  
+        <input type="text" data-ans="Boden" autocorrect="off" spellcheck="false" autocomplete="off">, schließt sich der Stromkreis. Die Erde übernimmt hierbei die Funktion als massiver 
+        <input type="text" data-ans="Pluspol" autocorrect="off" spellcheck="false" autocomplete="off">. 
+        <br><br>
+        Obwohl der menschliche Körper für die fließenden Teilchen ein erhebliches  
+        <input type="text" data-ans="Hindernis" autocorrect="off" spellcheck="false" autocomplete="off"> darstellt, erzwingt die elektrische Spannung den Durchfluss. In diesem Moment fungiert der Organismus als 
+        <input type="text" data-ans="Wandler" autocorrect="off" spellcheck="false" autocomplete="off">, wobei die Energie schlagartig freigesetzt wird.
+    </div>
+
+    <div id="success">
+        ✓ Fertig! Alle Felder sind richtig ausgefüllt. <br>
+        Mache jetzt deinen Screenshot für den Merkkasten.
+    </div>
+</div>
+
+<script>
+    function getLevenshteinDist(a, b) {
+        const matrix = [];
+        for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+        for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+        for (let i = 1; i <= b.length; i++) {
+            for (let j = 1; j <= a.length; j++) {
+                if (b.charAt(i - 1) === a.charAt(j - 1)) matrix[i][j] = matrix[i - 1][j - 1];
+                else matrix[i][j] = Math.min(matrix[i - 1][j - 1] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j] + 1);
+            }
+        }
+        return matrix[b.length][a.length];
+    }
+
+    const inputs = document.querySelectorAll('input');
+    inputs.forEach(input => {
+        input.addEventListener('input', () => {
+            const val = input.value.toLowerCase().trim();
+            const target = input.getAttribute('data-ans').toLowerCase();
+            const maxErrors = target.length > 5 ? 1 : 0;
+            const dist = getLevenshteinDist(val, target);
+
+            if (dist <= maxErrors && val.length >= target.length - 1) {
+                input.classList.add('correct');
+                checkFinished();
+            } else {
+                input.classList.remove('correct');
+            }
+        });
+    });
+
+    function checkFinished() {
+        const allCorrect = Array.from(inputs).every(i => i.classList.contains('correct'));
+        if (allCorrect) {
+            document.getElementById('success').style.display = 'block';
+            inputs.forEach(i => {
+                i.disabled = true;
+                i.style.opacity = "1";
+            });
+        }
+    }
+</script>
+
+</body>
+</html>
